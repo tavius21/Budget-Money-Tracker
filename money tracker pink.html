@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Shop Money Tracker</title>
+<style>
+:root{--bg:#fff5f8;--card:#fff;--ink:#3a2a33;--mute:#8a7480;--line:#f6dce6;--pri:#d63a74;--pri-t:#fff;--in:#1f9d6b;--out:#e8743b;--bad:#d9534f;--soft:#ffe6ef;--soft2:#fff0e2;--softg:#e3f6ec;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#22151b;--card:#2e1d25;--ink:#fbeef3;--mute:#c4a3b2;--line:#4a2f3b;--pri:#ff7aa8;--pri-t:#3a0f20;--in:#4cd39b;--out:#ff9a6a;--bad:#ff7a76;--soft:#43212f;--soft2:#3b2b22;--softg:#1f3a2e}}
+:root[data-theme="dark"]{--bg:#22151b;--card:#2e1d25;--ink:#fbeef3;--mute:#c4a3b2;--line:#4a2f3b;--pri:#ff7aa8;--pri-t:#3a0f20;--in:#4cd39b;--out:#ff9a6a;--bad:#ff7a76;--soft:#43212f;--soft2:#3b2b22;--softg:#1f3a2e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;padding-bottom:90px}
+main{max-width:640px;margin:0 auto;padding:18px 16px}
+h1{font-size:24px;margin:6px 0 2px}h2{font-size:17px;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.hint{font-weight:400;color:var(--mute);font-size:12px}
+input[type=text],input[type=number],input[type=date],textarea{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid var(--pri);border-color:var(--pri)}
+.money{position:relative}.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.money input{padding-left:26px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 16px;font-weight:700}
+.big{width:100%;background:var(--pri);color:var(--pri-t);font-size:17px;padding:15px;transition:transform .15s,background .25s,box-shadow .25s}.big:active{transform:scale(.95)}.big.done{background:var(--in);color:#fff;animation:pop .6s ease}@keyframes pop{0%{transform:scale(1)}30%{transform:scale(.9)}65%{transform:scale(1.04)}100%{transform:scale(1)}}@media (prefers-reduced-motion:reduce){.big.done{animation:none}}
+.ghost{background:var(--soft);color:var(--pri)}
+.x{background:transparent;color:var(--mute);padding:8px 10px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{border-radius:14px;padding:12px;background:var(--soft)}.stat.o{background:var(--soft2)}
+.stat.g{background:var(--softg)}.brand{font-weight:800;letter-spacing:.08em;color:var(--pri);text-transform:uppercase;font-size:12px;margin:4px 0 0}.stat b{display:block;font-size:21px;margin-top:2px}.stat small{color:var(--mute);font-weight:600}
+.in{color:var(--in)}.out{color:var(--out)}.neg{color:var(--bad)}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--in);border-radius:99px;transition:width .4s}
+.day{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:10px 6px;border-radius:12px;cursor:pointer;width:100%;background:none;text-align:left;color:var(--ink);font-weight:500}
+.day:hover{background:var(--soft)}.day .bar{height:10px}
+.day small{display:block;color:var(--mute);font-size:12px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}.row input[type=text]{flex:1}.row .money{width:130px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.nav button{background:var(--soft);color:var(--pri);padding:9px 14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+nav.tabs button{flex:1;max-width:200px;background:transparent;color:var(--mute);font-size:13px;padding:8px 4px}
+nav.tabs button span{display:block;font-size:22px}nav.tabs button.on{background:var(--soft);color:var(--pri)}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:var(--pri);color:var(--pri-t);padding:12px 20px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:.3s}
+#toast.show{opacity:1;transform:translateX(-50%)}
+details summary{cursor:pointer;font-weight:700;color:var(--mute)}
+textarea{min-height:90px;font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs" id="tabs"></nav>
+<div id="toast"></div>
+<script>
+const KEY='shop-money-tracker-v1';
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.d)S={d:{},b:['Mortgage','Car payment','Insurance','Utilities','Groceries','Phone & internet'].map(n=>({n,a:0})),sb:0,sc:0};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const fmt=n=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>new Date(s+'T00:00:00');
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const wkStart=d=>addD(d,-((d.getDay()+6)%7));
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const tot=r=>{r=r||{};const inc=num(r.sh)+num(r.wh),out=num(r.cd)+num(r.ot);return{inc,out,pro:inc-out,ps:num(r.ps),cp:num(r.cp)}};
+const range=(a,b)=>{const t={inc:0,out:0,pro:0,ps:0,cp:0};for(const k in S.d)if(k>=a&&k<=b){const x=tot(S.d[k]);for(const f in t)t[f]+=x[f]}return t};
+const budget=()=>S.b.reduce((s,i)=>s+num(i.a),0);
+const bal=()=>{const t=range('0000','9999');const bank=num(S.sb)+t.inc-0-ot_bank()-t.cp-t.ps;const card=num(S.sc)+cardSpend()-t.cp;return{bank,card,left:bank-card}};
+const cardSpend=()=>Object.values(S.d).reduce((s,r)=>s+num(r.cd),0);
+const ot_bank=()=>Object.values(S.d).reduce((s,r)=>s+num(r.ot),0);
+let tab='today',sel=ymd(new Date()),wk=new Date();
+
+function monthCard(){
+  const n=new Date(),a=ymd(new Date(n.getFullYear(),n.getMonth(),1)),b=ymd(new Date(n.getFullYear(),n.getMonth()+1,0));
+  const t=range(a,b),B=budget(),pct=B>0?Math.max(0,Math.min(100,t.pro/B*100)):0;
+  const left=t.pro-B;
+  const msg=B<=0?'Add your monthly bills on the Budget tab to see how you’re doing.':left>=0?`You’ve covered this month’s budget with <b class="in">${fmt(left)}</b> extra. 🎉`:`<b>${fmt(-left)}</b> to go to cover this month’s budget.`;
+  return `<div class="card"><h2>📅 ${n.toLocaleString('en-US',{month:'long'})} so far</h2>
+  <div class="stats" style="margin-bottom:12px"><div class="stat"><small>Profit</small><b class="${t.pro<0?'neg':'in'}">${fmt(t.pro)}</b></div><div class="stat o"><small>Monthly budget</small><b>${fmt(B)}</b></div></div>
+  <div class="bar"><i style="width:${pct}%"></i></div><p style="margin:10px 0 0">${msg}</p></div>`}
+
+function todayView(){
+  const r=S.d[sel]||{};const d=pd(sel);
+  const f=(id,l,h)=>`<div><label for="${id}">${l}<br><span class="hint">${h}</span></label><div class="money"><span>$</span><input id="${id}" type="number" inputmode="decimal" min="0" step="0.01" value="${r[id]||''}" placeholder="0"></div></div>`;
+  return `<p class="brand">💅 Bad Habit Pressons</p><h1>Hi! Let’s do today 👋</h1><p class="sub">Add what happened and tap save. Everything else updates itself.</p>
+  <div class="card"><label for="dt">Which day?</label><input id="dt" type="date" value="${sel}">
+  <p class="sub" style="margin:8px 0 0" id="dlabel">${d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p></div>
+  <div class="card"><h2 class="in">💰 Money in</h2><div class="grid">${f('sh','Shopify sales','today’s total')}${f('wh','Whatnot sales','today’s total')}</div></div>
+  <div class="card"><h2 class="out">🛍️ Money out</h2><div class="grid">${f('cd','Bought on credit card','products & inventory')}${f('ot','Other business costs','shipping, fees, supplies')}</div></div>
+  <div class="card"><h2>🔁 Moving money around</h2><div class="grid">${f('ps','Paid myself','from business bank')}${f('cp','Paid the credit card','from business bank')}</div>
+  <label for="note" style="margin-top:12px">Note <span class="hint">(optional)</span></label><input id="note" type="text" value="${esc(r.note||'')}" placeholder="Big Whatnot show tonight!"></div>
+  <div class="card" style="background:var(--soft)"><div class="stats"><div><small>Today’s profit</small><b id="pp" style="font-size:26px;display:block"></b></div><div><small>Money in – out</small><b id="pio" style="display:block;font-size:15px;margin-top:6px"></b></div></div></div>
+  <button class="big" id="sv">Save this day ✓</button>
+  <div style="height:16px"></div>${monthCard()}`}
+
+function bindToday(){
+  const ids=['sh','wh','cd','ot','ps','cp'];
+  const read=()=>{const o={};ids.forEach(i=>o[i]=num($('#'+i).value)||0);o.note=$('#note').value.trim();return o};
+  const prev=()=>{const t=tot(read());$('#pp').textContent=fmt(t.pro);$('#pp').className=t.pro<0?'neg':'in';$('#pio').textContent=fmt(t.inc)+' in · '+fmt(t.out)+' out'};
+  ids.concat('note').forEach(i=>$('#'+i).addEventListener('input',prev));prev();
+  $('#dt').addEventListener('change',e=>{if(e.target.value){sel=e.target.value;render()}});
+  $('#sv').addEventListener('click',()=>{const o=read();const empty=ids.every(i=>!o[i])&&!o.note;
+    if(empty)delete S.d[sel];else S.d[sel]=o;save();const b=$('#sv');b.disabled=true;b.classList.add('done');b.textContent=empty?'Cleared ✓':'Saved ✓';toast(empty?'Cleared that day':'Saved! Nice work 🎉');setTimeout(render,1100)});
+}
+
+function weekView(){
+  const s=wkStart(wk),e=addD(s,6),a=ymd(s),b=ymd(e),t=range(a,b);
+  const days=[...Array(7)].map((_,i)=>{const d=addD(s,i),k=ymd(d);return{k,d,t:tot(S.d[k]),has:!!S.d[k]}});
+  const mx=Math.max(1,...days.map(x=>x.t.inc));
+  const wkB=budget()*12/52;
+  const lbl=s.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' – '+e.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const bl=bal();
+  const msg=wkB<=0?'':t.pro>=wkB?`This week’s profit covers your weekly share of the budget (${fmt(wkB)}). 🎉`:`Your weekly share of the budget is about <b>${fmt(wkB)}</b>. ${fmt(wkB-t.pro)} to go.`;
+  return `<h1>Your week 📊</h1><p class="sub">Tap any day to add or fix it.</p>
+  <div class="nav"><button id="pv">‹ Back</button><b>${lbl}</b><button id="nx">Next ›</button></div>
+  <div class="card"><div class="stats"><div class="stat g"><small>Money in</small><b class="in">${fmt(t.inc)}</b></div><div class="stat o"><small>Money out</small><b class="out">${fmt(t.out)}</b></div>
+  <div class="stat"><small>Profit</small><b class="${t.pro<0?'neg':''}">${fmt(t.pro)}</b></div><div class="stat"><small>Paid to me</small><b>${fmt(t.ps)}</b></div></div>
+  ${msg?`<p style="margin:12px 0 0">${msg}</p>`:''}</div>
+  <div class="card"><h2>Day by day</h2>${days.map((x,i)=>`<button class="day" data-k="${x.k}"><div><b>${DN[i]}</b><small>${x.d.getMonth()+1}/${x.d.getDate()}</small></div><div><div class="bar"><i style="width:${x.t.inc/mx*100}%"></i></div></div><div style="text-align:right"><b class="${x.has?(x.t.pro<0?'neg':'in'):''}">${x.has?fmt(x.t.inc):'—'}</b>${x.has?`<small>profit ${fmt(x.t.pro)}</small>`:'<small>tap to add</small>'}</div></button>`).join('')}</div>
+  <div class="card"><h2>🏦 Where things stand</h2><div class="stats"><div class="stat"><small>Business bank</small><b class="${bl.bank<0?'neg':''}">${fmt(bl.bank)}</b></div><div class="stat o"><small>Credit card owed</small><b>${fmt(bl.card)}</b></div></div>
+  <p style="margin:12px 0 0">After paying off the card you’d have <b class="${bl.left<0?'neg':'in'}">${fmt(bl.left)}</b>.</p></div>`}
+
+function bindWeek(){
+  $('#pv').onclick=()=>{wk=addD(wk,-7);render()};$('#nx').onclick=()=>{wk=addD(wk,7);render()};
+  document.querySelectorAll('.day').forEach(b=>b.onclick=()=>{sel=b.dataset.k;tab='today';render();scrollTo(0,0)});
+}
+
+function budgetView(){
+  const B=budget();
+  return `<h1>Monthly budget 🏠</h1><p class="sub">What you need each month. Type your amounts and it saves as you go.</p>
+  <div class="card" style="background:var(--soft)"><small>Total per month</small><b id="bt" style="display:block;font-size:28px">${fmt(B)}</b><small id="bw">About ${fmt(B*12/52)} per week</small></div>
+  <div class="card"><h2>Bills & spending</h2>${S.b.map((i,x)=>`<div class="row"><input type="text" data-n="${x}" value="${esc(i.n)}" aria-label="Name"><div class="money"><span>$</span><input type="number" inputmode="decimal" min="0" data-a="${x}" value="${i.a||''}" placeholder="0" aria-label="Amount"></div><button class="x" data-rm="${x}" aria-label="Remove">✕</button></div>`).join('')}
+  <button class="ghost" id="add" style="width:100%;margin-top:4px">+ Add another</button></div>
+  <div class="card"><h2>Starting balances</h2><p class="sub" style="margin-top:-4px">What you had on the day you began using this. Set once.</p><div class="grid">
+  <div><label for="sb">Business bank</label><div class="money"><span>$</span><input id="sb" type="number" inputmode="decimal" value="${S.sb||''}" placeholder="0"></div></div>
+  <div><label for="sc">Credit card owed</label><div class="money"><span>$</span><input id="sc" type="number" inputmode="decimal" value="${S.sc||''}" placeholder="0"></div></div></div></div>
+  ${monthCard()}
+  <div class="card"><details><summary>Backup & restore</summary><p class="sub" style="margin:8px 0 0">Your info lives in this browser on this device. Copy this text somewhere safe, or paste a saved copy back in to restore.</p>
+  <textarea id="bk" spellcheck="false">${esc(JSON.stringify(S))}</textarea><button class="ghost" id="rs" style="margin-top:8px">Restore from this text</button></details></div>`}
+
+function bindBudget(){
+  const upd=()=>{const B=budget();$('#bt').textContent=fmt(B);$('#bw').textContent='About '+fmt(B*12/52)+' per week';$('#bk').value=JSON.stringify(S)};
+  document.querySelectorAll('[data-n]').forEach(i=>i.oninput=()=>{S.b[i.dataset.n].n=i.value;save();upd()});
+  document.querySelectorAll('[data-a]').forEach(i=>i.oninput=()=>{S.b[i.dataset.a].a=num(i.value);save();upd()});
+  document.querySelectorAll('[data-rm]').forEach(i=>i.onclick=()=>{S.b.splice(i.dataset.rm,1);save();render()});
+  $('#add').onclick=()=>{S.b.push({n:'',a:0});save();render()};
+  $('#sb').oninput=e=>{S.sb=num(e.target.value);save();upd()};$('#sc').oninput=e=>{S.sc=num(e.target.value);save();upd()};
+  $('#rs').onclick=()=>{try{const o=JSON.parse($('#bk').value);if(o&&o.d&&o.b){S=o;save();toast('Restored!');render()}else toast('That text doesn’t look right')}catch(e){toast('That text doesn’t look right')}};
+}
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function render(){
+  $('#app').innerHTML=tab==='today'?todayView():tab==='week'?weekView():budgetView();
+  (tab==='today'?bindToday:tab==='week'?bindWeek:bindBudget)();
+  $('#tabs').innerHTML=[['today','✏️','Add a day'],['week','📊','My week'],['budget','🏠','Budget']].map(([k,e,l])=>`<button data-t="${k}" class="${tab===k?'on':''}"><span>${e}</span>${l}</button>`).join('');
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();scrollTo(0,0)});
+}
+render();
+</script>
+</body>
+</html>
